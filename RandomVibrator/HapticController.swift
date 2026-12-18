@@ -6,7 +6,7 @@ import CoreHaptics
 final class HapticController {
 
     private var engine: CHHapticEngine?
-    private var player: CHHapticPlayer?
+    private var player: CHHapticPatternPlayer?
     /// 每次启动生成一次令牌，停止后旧计划无法再继续播放。
     private var runToken: UUID?
 
@@ -111,14 +111,14 @@ final class HapticController {
             var points: [CHHapticParameterCurve.ControlPoint] = []
             var t: TimeInterval = 0
             while t < duration {
-                let value = Double(Float.random(in: 0.15...1.0))
+                let value = Float.random(in: 0.15...1.0)
                 points.append(CHHapticParameterCurve.ControlPoint(relativeTime: t, value: value))
                 t += Double.random(in: 0.15...0.5)
             }
             points.append(
                 CHHapticParameterCurve.ControlPoint(
                     relativeTime: duration,
-                    value: Double(Float.random(in: 0.15...1.0))
+                    value: Float.random(in: 0.15...1.0)
                 )
             )
             curves.append(
