@@ -61,7 +61,7 @@ final class HapticController {
         runToken = nil
         player?.stop(atTime: CHHapticTimeImmediate)
         player = nil
-        engine?.stop()
+        try? engine?.stop()
     }
 
     private func playNextCycle(token: UUID) throws {
