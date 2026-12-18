@@ -17,7 +17,7 @@ jobs:
             -target RandomVibrator \
             -configuration Release \
             -sdk iphoneos \
-            -derivedDataPath "$RUNNER_TEMP/derived" \
+            CONFIGURATION_BUILD_DIR="$RUNNER_TEMP/build" \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             EXPANDED_CODE_SIGN_IDENTITY="" \
@@ -25,7 +25,7 @@ jobs:
 
       - name: Pack IPA
         run: |
-          APP="$RUNNER_TEMP/derived/Build/Products/Release-iphoneos/RandomVibrator.app"
+          APP="$RUNNER_TEMP/build/RandomVibrator.app"
           test -d "$APP"
           mkdir -p Payload
           cp -R "$APP" Payload/RandomVibrator.app
