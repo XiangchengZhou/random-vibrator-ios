@@ -59,7 +59,7 @@ final class HapticController {
     /// 立即停止一切震动。
     func stop() {
         runToken = nil
-        player?.stop(atTime: CHHapticTimeImmediate)
+        try? player?.stop(atTime: CHHapticTimeImmediate)
         player = nil
         try? engine?.stop()
     }
