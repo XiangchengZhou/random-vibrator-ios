@@ -3,11 +3,13 @@ import SwiftUI
 struct ContentView: View {
     @State private var haptics = HapticController()
     @State private var isVibrating = false
+    @AppStorage("backgroundVibrationEnabled") private var backgroundVibrationEnabled = true
+    @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         VStack(spacing: 32) {
             if isVibrating {
-                Text("滑动以停止")
+                Text("滑动过半以停止")
                     .font(.headline)
 
                 StopSlider {
@@ -21,6 +23,14 @@ struct ContentView: View {
                 .buttonStyle(.borderedProminent)
                 .controlSize(.large)
 
+                Button {
+                    backgroundVibrationEnabled.toggle()
+                } label: {
+                    Text(backgroundVibrationEnabled ? "退出后台：仍然震动" : "退出后台：不震动")
+                        .font(.subheadline)
+                }
+                .buttonStyle(.bordered)
+
                 if !haptics.isSupported {
                     Text("当前设备不支持触感反馈")
                         .font(.footnote)
@@ -29,12 +39,24 @@ struct ContentView: View {
             }
         }
         .padding()
+        .onAppear {
+            haptics.setBackgroundVibrationEnabled(backgroundVibrationEnabled)
+        }
+        .onChange(of: backgroundVibrationEnabled) { value in
+            haptics.setBackgroundVibrationEnabled(value)
+        }
+        .onChange(of: scenePhase) { newPhase in
+            if newPhase == .background && !backgroundVibrationEnabled {
+                stop()
+            }
+        }
         .onDisappear {
             haptics.stop()
         }
     }
 
     private func start() {
+        haptics.setBackgroundVibrationEnabled(backgroundVibrationEnabled)
         if haptics.start() {
             isVibrating = true
         }
@@ -47,7 +69,7 @@ struct ContentView: View {
     }
 }
 
-/// 用拖动代替按钮来停止，避免震动过程中误触。
+/// 拖动至少一半距离才停止，避免震动过程中误触。
 private struct StopSlider: View {
     let onStop: () -> Void
     @State private var offset: CGFloat = 0
@@ -75,12 +97,15 @@ private struct StopSlider: View {
                         DragGesture()
                             .onChanged { value in
                                 offset = value.translation.width
-                                if value.translation.width > 8 {
-                                    onStop()
-                                }
                             }
-                            .onEnded { _ in
-                                offset = 0
+                            .onEnded { value in
+                                if value.translation.width >= travel / 2 {
+                                    onStop()
+                                } else {
+                                    withAnimation {
+                                        offset = 0
+                                    }
+                                }
                             }
                     )
             }
